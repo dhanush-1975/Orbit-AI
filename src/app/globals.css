@@ -1,26 +1,143 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FAF7F2;
+  --surface: #F2EDE4;
+  --accent: #4338CA;
+  --flame: #C8490A;
+  --branch: #0D9488;
+  --pin: #B8860B;
+  --ink: #0F0E0C;
+  --ink2: #4A4845;
+  --ink3: #9A9690;
+  --border: #E5DEC9;
+  --border-strong: #CFC2A9;
+  
+  --logo-ring-outer: #DDD9F8;
+  --logo-ring-inner: #E8E0D4;
 }
 
-@theme inline {
+.dark {
+  --background: #0F0E0C;
+  --surface: #1E1C19;
+  --accent: #6254E8;
+  --flame: #E8622A;
+  --branch: #14B8A6;
+  --pin: #D97706;
+  --ink: #FAF7F2;
+  --ink2: #D5CFC6;
+  --ink3: #8A857D;
+  --border: #2D2A26;
+  --border-strong: #4A453F;
+  
+  --logo-ring-outer: #3C3489;
+  --logo-ring-inner: #2C2569;
+}
+
+@theme {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-flame: var(--flame);
+  --color-branch: var(--branch);
+  --color-pin: var(--pin);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  
+  --font-sans: var(--font-sans), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Base resets & custom variables mapping */
+body {
+  background-color: var(--background);
+  color: var(--ink);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Keyframes for the Orbit Logo */
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes spinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.82;
+  }
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom Scrollbar Utilities */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: var(--ink3);
+}
+
+@keyframes orbitPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(98, 84, 232, 0.6);
+  }
+  70% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 10px rgba(98, 84, 232, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(98, 84, 232, 0);
+  }
+}
+
+.orbit-voice {
+  animation: orbitPulse 1.5s infinite;
+}
+

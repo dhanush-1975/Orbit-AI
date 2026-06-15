@@ -1,65 +1,107 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import React, { useEffect, useState } from 'react';
+import { useOrbitStore } from '../lib/store';
+import { useChat } from '../hooks/useChat';
+import Sidebar from '../components/layout/Sidebar';
+import Topbar from '../components/layout/Topbar';
+import ChatArea from '../components/chat/ChatArea';
+import ChatInput from '../components/chat/ChatInput';
+import BranchPanel from '../components/branch/BranchPanel';
+import { NeuralOrbitLoader } from '../components/ui/OrbitLoader';
+import { cn } from '../lib/utils';
+
+export default function WorkspacePage() {
+  const { 
+    sessions, 
+    activeSessionId, 
+    createSession,
+    darkMode 
+  } = useOrbitStore();
+
+  const { sendMessage, isThinking } = useChat();
+  
+  const [isMounted, setIsMounted] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [fadeOut, setFadeOut] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+
+    // Keep splash loader visible for 1.5s for brand presentation, then start fadeout
+    const fadeTimer = setTimeout(() => {
+      setFadeOut(true);
+    }, 1500);
+
+    // Completely unmount the splash overlay after fadeout transition completes (2.0s total)
+    const removeTimer = setTimeout(() => {
+      setShowSplash(false);
+    }, 2000);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(removeTimer);
+    };
+  }, []);
+
+  // Create a default session if none exist
+  useEffect(() => {
+    if (sessions.length === 0) {
+      createSession();
+    }
+  }, [sessions, createSession]);
+
+  // Sync dark mode class with state on mount/update
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [darkMode]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="h-screen w-screen relative bg-background text-ink overflow-hidden font-sans">
+      {/* Main Workspace Frame */}
+      {isMounted && (
+        <div className="h-screen w-screen flex bg-background text-ink overflow-hidden font-sans">
+          {/* Collapsible Sidebar */}
+          <Sidebar />
+
+          {/* Main Workspace Column */}
+          <div className="flex-1 flex flex-col h-full min-w-0 relative">
+            {/* Workspace Title & Settings header */}
+            <Topbar />
+
+            {/* Chat Conversation Area */}
+            <ChatArea 
+              isThinking={isThinking} 
+              onSelectPrompt={(text) => sendMessage(text)} 
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+            {/* Chat input box */}
+            <ChatInput 
+              onSendMessage={(text) => sendMessage(text)} 
+              isThinking={isThinking} 
+            />
+          </div>
+
+          {/* Isolated Side Branch Panel */}
+          <BranchPanel />
         </div>
-      </main>
+      )}
+
+      {/* Startup Neural Splash Screen Overlay */}
+      {showSplash && (
+        <div
+          className={cn(
+            "absolute inset-0 flex items-center justify-center bg-background text-ink z-50 transition-opacity duration-500 ease-out",
+            fadeOut ? "opacity-0 pointer-events-none" : "opacity-100"
+          )}
+        >
+          <NeuralOrbitLoader />
+        </div>
+      )}
     </div>
   );
 }
